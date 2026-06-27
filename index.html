@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Commerce Product Store</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Product Store</h1>
+            <p id="product-count">Loading products...</p>
+        </header>
+
+        <div class="controls-container">
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="search-input" placeholder="Search product name...">
+            </div>
+
+            <div id="category-filters" class="category-box">
+                </div>
+
+            <div class="sort-clear-box">
+                <select id="sort-select">
+                    <option value="default">Sort By: Default</option>
+                    <option value="price-low">Price: Low to High</option>
+                    <option value="price-high">Price: High to Low</option>
+                    <option value="rating-best">Rating: Best First</option>
+                    <option value="name-az">Name: A to Z</option>
+                </select>
+                <button id="clear-filters-btn" class="clear-btn">Clear All</button>
+            </div>
+        </div>
+
+        <div id="no-products-container" class="no-products-box hidden">
+            <i class="fa-solid fa-box-open"></i>
+            <h3>No products found</h3>
+            <p>Try resetting your filters!</p>
+        </div>
+
+        <div id="error-container" class="hidden">
+            <p>Failed to load products.</p>
+            <button id="retry-btn">Retry</button>
+        </div>
+
+        <main id="products-grid" class="products-grid">
+            </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
+<main id="products-grid" class="products-grid">
+            </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
