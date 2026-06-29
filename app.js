@@ -1,168 +1,113 @@
-const API_URL = "https://fakestoreapi.com/products";
-const productsGrid = document.getElementById("products-grid");
-const productCount = document.getElementById("product-count");
-const errorContainer = document.getElementById("error-container");
-const retryBtn = document.getElementById("retry-btn");
+// app.js - Main Controller Engine
 
-// Section B Controls
-const searchInput = document.getElementById("search-input");
-const categoryFilters = document.getElementById("category-filters");
-const sortSelect = document.getElementById("sort-select");
-const clearFiltersBtn = document.getElementById("clear-filters-btn");
-const noProductsContainer = document.getElementById("no-products-container");
+const appState = {
+    allProducts: [],
+    displayedProducts: [],
+    activeCategory: "all",
+    searchText: "",
+    sortValue: "default"
+};
 
-// State Global Variables
-let allProducts = [];      
-let activeCategory = "all"; 
+document.addEventListener("DOMContentLoaded", async () => {
+    const gridContainer = document.getElementById("products-grid");
+    const categoriesContainer = document.getElementById("categories-container");
+    const searchInput = document.getElementById("search-input");
+    const sortSelect = document.getElementById("sort-select");
+    const clearBtn = document.getElementById("clear-all-btn");
+    const loadingState = document.getElementById("loading-state");
+    const errorState = document.getElementById("error-state");
+    const productCountText = document.getElementById("product-count");
 
-// 1. Loading Skeletons
-function renderSkeletons() {
-    productsGrid.innerHTML = ""; 
-    noProductsContainer.classList.add("hidden");
-    errorContainer.classList.add("hidden");
-    for (let i = 0; i < 6; i++) {
-        productsGrid.innerHTML += `
-            <div class="skeleton-card">
-                <div class="skeleton-img"></div>
-                <div class="skeleton-text title"></div>
-                <div class="skeleton-text subtitle"></div>
-                <div class="skeleton-text price"></div>
-                <div class="skeleton-text btn"></div>
-            </div>
-        `;
-    }
-}
+    const modalElements = {
+        modal: document.getElementById("modal-overlay"),
+        img: document.getElementById("modal-img"),
+        title: document.getElementById("modal-title"),
+        category: document.getElementById("modal-category"),
+        description: document.getElementById("modal-description"),
+        price: document.getElementById("modal-price"),
+        rating: document.getElementById("modal-rating")
+    };
 
-// 2. Dynamic Categories Generator (Requirement 8)
-function generateCategoryButtons(products) {
-    const categories = ["all", ...new Set(products.map(p => p.category))];
-    categoryFilters.innerHTML = ""; 
-    
-    categories.forEach(category => {
-        const button = document.createElement("button");
-        button.classList.add("filter-btn");
-        if (category === activeCategory) button.classList.add("active");
-        button.textContent = category;
+    try {
+        appState.allProducts = await fetchProductsFromAPI();
+        appState.displayedProducts = [...appState.allProducts];
+
+        generateCategoryButtons(appState.allProducts, categoriesContainer, appState.activeCategory, handleCategoryChange);
         
-        button.addEventListener("click", () => {
-            document.querySelectorAll(".filter-btn").forEach(btn => btn.classList.remove("active"));
-            button.classList.add("active");
-            activeCategory = category;
-            filterAndSortProducts(); 
-        });
-        categoryFilters.appendChild(button);
-    });
-}
-
-// 3. Main Filter, Search & Sort Engine (Requirement 7, 9, 10, 12)
-function filterAndSortProducts() {
-    let filtered = [...allProducts];
-
-    // Filter A: Category Filter
-    if (activeCategory !== "all") {
-        filtered = filtered.filter(p => p.category === activeCategory);
-    }
-
-    // Filter B: Search Bar Input (Case-insensitive)
-    const searchText = searchInput.value.toLowerCase().trim();
-    if (searchText !== "") {
-        filtered = filtered.filter(p => p.title.toLowerCase().includes(searchText));
-    }
-
-    // Filter C: Sorting Dropdown
-    const sortValue = sortSelect.value;
-    if (sortValue === "price-low") {
-        filtered.sort((a, b) => a.price - b.price);
-    } else if (sortValue === "price-high") {
-        filtered.sort((a, b) => b.price - a.price);
-    } else if (sortValue === "rating-best") {
-        filtered.sort((a, b) => b.rating.rate - a.rating.rate);
-    } else if (sortValue === "name-az") {
-        filtered.sort((a, b) => a.title.localeCompare(b.title));
-    }
-
-    // Counter Text
-    productCount.textContent = `Showing ${filtered.length} products`;
-
-    // Screen View Toggle (Requirement 12)
-    if (filtered.length === 0) {
-        productsGrid.innerHTML = "";
-        noProductsContainer.classList.remove("hidden");
-    } else {
-        noProductsContainer.classList.add("hidden");
-        displayProducts(filtered);
-    }
-}
-
-// 4. Render Dynamic Product Cards (Section A Layout)
-function displayProducts(products) {
-    productsGrid.innerHTML = ""; 
-    
-    products.forEach(product => {
-        const ratingRound = Math.round(product.rating.rate);
-        let starsHTML = "";
-        for (let i = 1; i <= 5; i++) {
-            if (i <= ratingRound) {
-                starsHTML += `<i class="fa-solid fa-star" style="color: #ffb703;"></i>`;
-            } else {
-                starsHTML += `<i class="fa-regular fa-star" style="color: #ccc;"></i>`;
-            }
+        // Products render aur count text dynamic update
+        displayProducts(appState.displayedProducts, gridContainer);
+        if (productCountText) {
+            productCountText.textContent = `Showing ${appState.displayedProducts.length} products`;
         }
 
-        productsGrid.innerHTML += `
-            <div class="product-card">
-                <div class="img-container">
-                    <img src="${product.image}" alt="${product.title}">
-                </div>
-                <span class="category-badge">${product.category}</span>
-                <h3 class="product-title">${product.title}</h3>
-                <div class="rating-box">
-                    ${starsHTML} <span>(${product.rating.count})</span>
-                </div>
-                <div class="price-box">$${product.price}</div>
-                <button class="add-to-cart-btn">Add to Cart</button>
-            </div>
-        `;
-    });
-}
+        if (loadingState) loadingState.classList.add("hidden");
 
-// 5. Async Data Fetching
-async function fetchProducts() {
-    try {
-        errorContainer.classList.add("hidden");
-        noProductsContainer.classList.add("hidden");
-        renderSkeletons();
-        
-        const response = await fetch(API_URL);
-        if (!response.ok) throw new Error("Fetch error");
-        
-        allProducts = await response.json();
-        
-        // Generate automatic filters and display data
-        generateCategoryButtons(allProducts);
-        filterAndSortProducts();
-        
-    } catch (error) {
-        console.error(error);
-        productsGrid.innerHTML = ""; 
-        productCount.textContent = "Error loading products.";
-        errorContainer.classList.remove("hidden");
+    } catch (err) {
+        console.error("Initialization Failed:", err);
+        if (loadingState) loadingState.classList.add("hidden");
+        if (errorState) errorState.classList.remove("hidden");
+        if (productCountText) productCountText.textContent = "Error loading products";
     }
-}
 
-// 6. Reset Filters Button (Requirement 11)
-function clearAllFilters() {
-    searchInput.value = "";
-    sortSelect.value = "default";
-    activeCategory = "all";
-    generateCategoryButtons(allProducts);
-    filterAndSortProducts();
-}
+    // Interactive updates filter engine ka helper function
+    function updateStoreLayout() {
+        appState.displayedProducts = filterAndSortProductsEngine(appState.allProducts, appState);
+        displayProducts(appState.displayedProducts, gridContainer);
+        
+        // Filter hone ke baad bhi numbers automatic badal jayenge
+        if (productCountText) {
+            productCountText.textContent = `Showing ${appState.displayedProducts.length} products`;
+        }
+    }
 
-// 7. Event Listeners for Live Interaction
-searchInput.addEventListener("input", filterAndSortProducts);
-sortSelect.addEventListener("change", filterAndSortProducts);
-clearFiltersBtn.addEventListener("click", clearAllFilters);
+    function handleCategoryChange(selectedCat) {
+        appState.activeCategory = selectedCat;
+        generateCategoryButtons(appState.allProducts, categoriesContainer, appState.activeCategory, handleCategoryChange);
+        updateStoreLayout();
+    }
 
-window.addEventListener("DOMContentLoaded", fetchProducts);
-retryBtn.addEventListener("click", fetchProducts);
+    if (searchInput) {
+        searchInput.addEventListener("input", (e) => {
+            appState.searchText = e.target.value.toLowerCase().trim();
+            updateStoreLayout();
+        });
+    }
+
+    if (sortSelect) {
+        sortSelect.addEventListener("change", (e) => {
+            appState.sortValue = e.target.value;
+            updateStoreLayout();
+        });
+    }
+
+    if (clearBtn) {
+        clearBtn.addEventListener("click", () => {
+            if (searchInput) searchInput.value = "";
+            if (sortSelect) sortSelect.value = "default";
+            appState.searchText = "";
+            appState.sortValue = "default";
+            appState.activeCategory = "all";
+            generateCategoryButtons(appState.allProducts, categoriesContainer, appState.activeCategory, handleCategoryChange);
+            updateStoreLayout();
+        });
+    }
+
+    window.addEventListener("open-modal", (e) => {
+        populateAndShowModal(e.detail, modalElements);
+    });
+
+    const closeBtn = document.getElementById("modal-close-btn");
+    if (closeBtn && modalElements.modal) {
+        closeBtn.addEventListener("click", () => hideProductModal(modalElements.modal));
+        
+        window.addEventListener("click", (e) => {
+            if (e.target === modalElements.modal) hideProductModal(modalElements.modal);
+        });
+        
+        window.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && !modalElements.modal.classList.contains("hidden")) {
+                hideProductModal(modalElements.modal);
+            }
+        });
+    }
+});

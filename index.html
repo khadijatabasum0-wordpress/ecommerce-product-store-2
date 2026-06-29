@@ -5,7 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>E-Commerce Product Store</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/skeleton.css">
+    <link rel="stylesheet" href="css/dark-mode.css">
 </head>
 <body>
 
@@ -21,8 +23,7 @@
                 <input type="text" id="search-input" placeholder="Search product name...">
             </div>
 
-            <div id="category-filters" class="category-box">
-                </div>
+            <div id="categories-container" class="category-box"></div>
 
             <div class="sort-clear-box">
                 <select id="sort-select">
@@ -32,8 +33,12 @@
                     <option value="rating-best">Rating: Best First</option>
                     <option value="name-az">Name: A to Z</option>
                 </select>
-                <button id="clear-filters-btn" class="clear-btn">Clear All</button>
+                <button id="clear-all-btn" class="clear-btn">Clear All</button>
             </div>
+        </div>
+
+        <div id="loading-state" class="no-products-box">
+            <p>Loading products...</p>
         </div>
 
         <div id="no-products-container" class="no-products-box hidden">
@@ -42,22 +47,49 @@
             <p>Try resetting your filters!</p>
         </div>
 
-        <div id="error-container" class="hidden">
+        <div id="error-state" class="hidden">
             <p>Failed to load products.</p>
             <button id="retry-btn">Retry</button>
         </div>
 
-        <main id="products-grid" class="products-grid">
-            </main>
+        <main id="products-grid" class="products-grid"></main>
     </div>
 
-    <script src="app.js"></script>
-</body>
-</html>
-<main id="products-grid" class="products-grid">
-            </main>
+    <div id="modal-overlay" class="modal-overlay hidden">
+        <div class="modal-content">
+            <button id="modal-close-btn" class="modal-close-btn">&times;</button>
+            <div class="modal-body">
+                <div class="modal-img-container">
+                    <img id="modal-img" src="" alt="">
+                </div>
+                <div class="modal-details">
+                    <span id="modal-category" class="category-badge"></span>
+                    <h2 id="modal-title"></h2>
+                    <div id="modal-rating" class="rating-box"></div>
+                    <p id="modal-description"></p>
+                    <div id="modal-price" class="price-box"></div>
+                    
+                    <div class="quantity-container">
+                        <label>Quantity:</label>
+                        <div class="quantity-controls">
+                            <button id="quantity-minus" class="qty-btn">-</button>
+                            <input type="number" id="quantity-input" value="1" min="1" readonly>
+                            <button id="quantity-plus" class="qty-btn">+</button>
+                        </div>
+                    </div>
+                    
+                    <button id="modal-add-to-cart" class="add-to-cart-btn">Add to Cart</button>
+                </div>
+            </div>
+        </div>
     </div>
 
+    <script src="js/api.js"></script>
+    <script src="js/products.js"></script>
+    <script src="js/filters.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/ui.js"></script>
+    
     <script src="app.js"></script>
 </body>
 </html>
